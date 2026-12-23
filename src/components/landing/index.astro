@@ -1,71 +1,254 @@
 ---
-import styles from "./index.module.scss";
+import Frame from "@/components/frame/index.astro";
 
 interface Props {
-    lang?: "en" | "es";
+    lang?: "es" | "en";
 }
 
-const { lang = "en" } = Astro.props;
+const { lang = "es" } = Astro.props;
 
-const name = "zar.mx";
 const t = {
-    en: { breaking: "breaking things", building: "building things", email: "email" },
-    es: { breaking: "rompiendo todo", building: "construyendo algo", email: "correo" },
+    es: {
+        breaking: "rompiendo todo",
+        building: "construyendo algo",
+        email: "correo",
+        softwareNote: "software a la medida",
+        switchLang: "Switch to English",
+        switchTheme: "Cambiar tema",
+    },
+    en: {
+        breaking: "breaking things",
+        building: "building things",
+        email: "email",
+        softwareNote: "custom software",
+        switchLang: "Cambiar a español",
+        switchTheme: "Toggle theme",
+    },
 }[lang];
 
 const links = [
-    { label: "zar.software", href: "https://zar.software" },
-    // { label: "taf16.com", href: "https://taf16.com" },
-    { label: "github", href: "https://github.com/thedackss" },
-    { label: t.email, href: "mailto:diego@zar.mx" },
-    { label: "whatsapp", href: "https://wa.me/529171040172" },
-    { label: "x", href: "https://x.com/thedackss" },
-    { label: "instagram", href: "https://instagram.com/thedackss" },
-    { label: "discord", href: "https://discord.com/users/524970765095796777" },
+    { label: "zar.software", meta: t.softwareNote, href: "https://zar.software", accent: true },
+    { label: "github", meta: "@thedackss", href: "https://github.com/thedackss" },
+    { label: t.email, meta: "dacks@zar.mx", href: "mailto:dacks@zar.mx" },
+    { label: "whatsapp", meta: "@thedackss", href: "https://wa.me/529171040172" },
+    { label: "x", meta: "@thedackss", href: "https://x.com/thedackss" },
+    { label: "instagram", meta: "@thedackss", href: "https://instagram.com/thedackss" },
+    { label: "discord", meta: "@thedacks", href: "https://discord.com/users/524970765095796777" },
 ];
 
-const other = lang === "en" ? { code: "es", href: "/es" } : { code: "en", href: "/" };
+const other = lang === "es" ? { code: "en", href: "/en" } : { code: "es", href: "/" };
 ---
 
-<main class={styles.landing}>
-    <header>
-        <h1>{name}</h1>
-        <p data-breaking={t.breaking} data-building={t.building}>
-            <span>{t.building}</span><span data-caret aria-hidden="true"></span>
-        </p>
-    </header>
+<header class="w-full">
+    <div
+        class="mx-auto flex h-12 w-full max-w-4xl items-center justify-center gap-1 px-4 text-xs sm:h-14 sm:px-6"
+    >
+        <a
+            href={other.href}
+            data-lang={other.code}
+            aria-label={t.switchLang}
+            title={t.switchLang}
+            class="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs text-muted-foreground/75 transition-colors hover:bg-secondary/60 hover:text-foreground"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                <path d="M2 12h20"></path>
+            </svg>
+            <span>{lang}</span>
+        </a>
 
-    <nav>
-        {
-            links.map((link) => (
-                <a href={link.href} target="_blank" rel="noopener noreferrer">
-                    <span class={styles.label}>{link.label}</span>
-                    <span class={styles.icon}>
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-3.5 w-3.5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                            width="16"
-                            height="16"
-                        >
-                            <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z" />{" "}
-                            <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z" />{" "}
-                        </svg>
-                    </span>
-                </a>
-            ))
-        }
-    </nav>
+        <button
+            type="button"
+            data-theme-toggle
+            aria-label={t.switchTheme}
+            title={t.switchTheme}
+            class="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-muted-foreground/75 transition-colors hover:bg-secondary/60 hover:text-foreground"
+        >
+            <svg
+                data-icon-dark
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-3.5"
+                aria-hidden="true"
+            >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <svg
+                data-icon-light
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="hidden size-3.5"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path>
+                <path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path>
+                <path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path>
+                <path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path>
+                <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+        </button>
+    </div>
+</header>
+
+<main class="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center px-4 py-8 sm:px-6">
+    <Frame title="whoami" focus class="w-full max-w-md -translate-y-[1.5vh]">
+        <header class="border-b pb-4">
+            <h1 class="text-xl font-semibold tracking-tight sm:text-2xl">
+                zar.mx<span class="animate-blink text-brand-ink">_</span>
+            </h1>
+            <p
+                class="mt-1.5 min-h-[1lh] text-xs text-muted-foreground sm:text-sm"
+                data-breaking={t.breaking}
+                data-building={t.building}
+            >
+                <span>{t.building}</span><span
+                    data-caret
+                    aria-hidden="true"
+                    class="ml-0.5 hidden h-[1em] w-[0.55em] translate-y-[0.12em] bg-brand animate-blink"
+                ></span>
+            </p>
+        </header>
+
+        <nav aria-label="Links" class="mt-2 flex flex-col divide-y divide-border/60">
+            {
+                links.map((link, i) => (
+                    <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={`--delay: ${0.08 + i * 0.045}s`}
+                        class="link-row group flex items-center justify-between gap-3 py-2.5 text-xs transition-colors sm:py-3 sm:text-sm"
+                    >
+                        <span class="flex items-center gap-2 truncate">
+                            <span
+                                aria-hidden="true"
+                                class:list={[
+                                    "text-xs transition-transform duration-150 group-hover:translate-x-0.5",
+                                    link.accent
+                                        ? "text-brand-ink"
+                                        : "text-muted-foreground group-hover:text-brand-ink",
+                                ]}
+                            >
+                                &gt;
+                            </span>
+                            <span
+                                class:list={[
+                                    "truncate transition-colors",
+                                    link.accent
+                                        ? "font-medium text-brand-ink"
+                                        : "text-foreground group-hover:text-brand-ink",
+                                ]}
+                            >
+                                {link.label}
+                            </span>
+                        </span>
+
+                        <span class="flex shrink-0 items-center gap-2 text-[0.7rem] text-muted-foreground sm:text-xs">
+                            <span class="transition-colors group-hover:text-foreground">
+                                {link.meta}
+                            </span>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="size-3 opacity-45 transition-all duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-ink group-hover:opacity-100"
+                                aria-hidden="true"
+                            >
+                                <path d="M7 7h10v10" />
+                                <path d="M7 17 17 7" />
+                            </svg>
+                        </span>
+                    </a>
+                ))
+            }
+        </nav>
+    </Frame>
 </main>
 
-<a class={styles.lang} href={other.href} data-lang={other.code}>{other.code}</a>
+<footer class="w-full">
+    <div
+        class="mx-auto flex h-11 w-full max-w-4xl items-center justify-center px-4 text-[0.7rem] text-muted-foreground/50 sm:px-6"
+    >
+        <span>zar.mx</span>
+    </div>
+</footer>
+
+<style>
+    .link-row {
+        opacity: 0;
+        animation: enter 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        animation-delay: var(--delay, 0s);
+    }
+
+    [data-caret][data-on] {
+        display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .link-row {
+            opacity: 1;
+            animation: none;
+        }
+    }
+</style>
 
 <script>
-    // Remember an explicit language choice so auto-detection stops overriding it
+    import { applyTheme, currentTheme } from "@/lib/theme";
+
+    // Remember an explicit language choice so browser auto-detection stops overriding it
     const langLink = document.querySelector<HTMLAnchorElement>("[data-lang]");
     langLink?.addEventListener("click", () => {
-        localStorage.setItem("lang", langLink.dataset.lang ?? "en");
+        try {
+            localStorage.setItem("zar.mx.lang", langLink.dataset.lang ?? "es");
+        } catch {
+            // Storage unavailable (private mode).
+        }
+    });
+
+    // Current-state theme button (moon when dark, sun when light)
+    const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+    const iconDark = toggle?.querySelector<SVGElement>("[data-icon-dark]");
+    const iconLight = toggle?.querySelector<SVGElement>("[data-icon-light]");
+
+    function syncIcon() {
+        const isLight = currentTheme() === "light";
+        iconDark?.classList.toggle("hidden", isLight);
+        iconLight?.classList.toggle("hidden", !isLight);
+    }
+
+    syncIcon();
+    toggle?.addEventListener("click", () => {
+        applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+        syncIcon();
     });
 
     // Tagline gag: type "breaking things", erase it, settle on "building things"
@@ -92,13 +275,13 @@ const other = lang === "en" ? { code: "es", href: "/es" } : { code: "en", href: 
         (async () => {
             words.textContent = "";
             caret.dataset.on = "";
-            await sleep(700);
+            await sleep(600);
             await type(bio.dataset.breaking ?? "");
-            await sleep(1300);
+            await sleep(1250);
             await erase();
-            await sleep(300);
+            await sleep(280);
             await type(bio.dataset.building ?? "");
-            await sleep(1500);
+            await sleep(1400);
             delete caret.dataset.on;
         })();
     }

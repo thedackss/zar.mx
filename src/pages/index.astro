@@ -1,27 +1,28 @@
 ---
 import Layout from "@/layouts/base.astro";
-import Glow from "@/components/glow/index.astro";
 import Landing from "@/components/landing/index.astro";
-import Inspiration from "@/components/inpiration/index.astro";
 ---
 
 <Layout
-    lang="en"
-    description="zar.mx | Diego Zamora's personal hub: projects, services, and everywhere to find him. Breaking things, building things."
+    lang="es"
+    description="zar.mx | el hub personal de Diego Zamora: proyectos, servicios y dónde encontrarlo. Rompiendo todo, construyendo algo."
     path="/"
-    ogImage="/og.png"
+    ogImage="/og-es.png"
 >
-    <Landing lang="en" />
-    <Inspiration />
-    <Glow />
+    <Landing lang="es" />
 </Layout>
 
-<script>
-    // Spanish browsers land on /es unless they've explicitly chosen a language
-    if (
-        !localStorage.getItem("lang") &&
-        navigator.language?.toLowerCase().startsWith("es")
-    ) {
-        location.replace("/es");
+<script is:inline>
+    // Non-Spanish browsers land on /en unless the visitor explicitly chose a language
+    try {
+        if (
+            !localStorage.getItem("zar.mx.lang") &&
+            navigator.language &&
+            !navigator.language.toLowerCase().startsWith("es")
+        ) {
+            location.replace("/en");
+        }
+    } catch {
+        // Storage unavailable (private mode).
     }
 </script>

@@ -1,16 +1,19 @@
 ---
-import "@/pages/index.scss";
+import "@/styles/app.css";
+import DotBg from "@/components/dot-bg/index.astro";
 
 interface Props {
-    lang: "en" | "es";
+    lang: "es" | "en";
     description: string;
-    path: "/" | "/es";
+    path: "/" | "/en";
     ogImage: string;
+    title?: string;
+    noindex?: boolean;
 }
 
-const { lang, description, path, ogImage } = Astro.props;
+const { lang, description, path, ogImage, title = "zar.mx", noindex = false } = Astro.props;
 const site = "https://zar.mx";
-const url = path === "/" ? site : `${site}${path}`;
+const url = path === "/" ? `${site}/` : `${site}${path}`;
 const locale = lang === "es" ? "es_MX" : "en_US";
 const altLocale = lang === "es" ? "en_US" : "es_MX";
 
@@ -30,15 +33,35 @@ const jsonLd = JSON.stringify({
 });
 ---
 
-<html lang={lang}>
+<html lang={lang} data-theme="dark">
     <head>
         <meta charset="utf-8" />
+        <script is:inline>
+            (function () {
+                let theme = null;
+                try {
+                    theme = localStorage.getItem("zar.mx.theme");
+                } catch {
+                    // Storage unavailable (private mode).
+                }
+                if (theme !== "dark" && theme !== "light") {
+                    theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+                }
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="generator" content={Astro.generator} />
+        {noindex && <meta name="robots" content="noindex" />}
         <meta name="description" content={description} />
-        <meta name="theme-color" content="#050505" />
+        <meta name="theme-color" content="#000000" />
+        <script is:inline>
+            if (document.documentElement.dataset.theme === "light") {
+                document.currentScript.previousElementSibling.setAttribute("content", "#f5f6f8");
+            }
+        </script>
         <meta name="apple-mobile-web-app-title" content="zar" />
-        <title>zar.mx</title>
+        <title>{title}</title>
 
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -49,27 +72,31 @@ const jsonLd = JSON.stringify({
         <link rel="manifest" href="/site.webmanifest" />
 
         <link rel="canonical" href={url} />
-        <link rel="alternate" hreflang="en" href={site} />
-        <link rel="alternate" hreflang="es" href={`${site}/es`} />
-        <link rel="alternate" hreflang="x-default" href={site} />
+        <link rel="alternate" hreflang="es" href={`${site}/`} />
+        <link rel="alternate" hreflang="en" href={`${site}/en`} />
+        <link rel="alternate" hreflang="x-default" href={`${site}/`} />
 
         <meta property="og:type" content="website" />
         <meta property="og:url" content={url} />
-        <meta property="og:title" content="zar.mx" />
+        <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={`${site}${ogImage}`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="The zar.mx yellow lightning bolt logo on black" />
+        <meta property="og:image:alt" content="zar.mx | Diego Zamora" />
         <meta property="og:site_name" content="zar.mx" />
         <meta property="og:locale" content={locale} />
         <meta property="og:locale:alternate" content={altLocale} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@thedackss" />
+        <meta name="twitter:image" content={`${site}${ogImage}`} />
 
         <script type="application/ld+json" set:html={jsonLd} />
     </head>
-    <body>
-        <slot />
+    <body class="min-h-dvh">
+        <DotBg />
+        <div class="relative z-10 flex min-h-dvh flex-col">
+            <slot />
+        </div>
     </body>
 </html>
