@@ -1,28 +1,47 @@
 ---
-// Render target for the social images (1200x630). Regenerate with the built
-// site served: screenshot /og → public/og.png and /es/og → public/og-es.png
-// with playwright at exactly 1200x630.
-import "@/pages/og.scss";
+// Render target for the social images (1200x630).
+// /og -> public/og-es.png, /en/og -> public/og.png
+import "@/styles/app.css";
 
 interface Props {
-    lang: "en" | "es";
+    lang: "es" | "en";
     tagline: string;
 }
 
 const { lang, tagline } = Astro.props;
 ---
 
-<html lang={lang}>
+<html lang={lang} data-theme="dark">
     <head>
         <meta charset="utf-8" />
         <meta name="robots" content="noindex" />
         <title>og</title>
     </head>
-    <body>
-        <main class="card">
-            <img src="/icon.svg" alt="" />
-            <h1>zar<span>.mx</span></h1>
-            <p class="tagline">{tagline}</p>
+    <body class="flex h-[630px] w-[1200px] items-center justify-center bg-background p-14">
+        <main
+            class="relative flex h-full w-full flex-col justify-between rounded-md border-2 border-brand bg-background px-16 pt-16 pb-12 shadow-[0_0_0_1px_color-mix(in_oklch,var(--brand)_20%,transparent),0_0_40px_color-mix(in_oklch,var(--brand)_8%,transparent)]"
+        >
+            <div class="absolute -top-4 left-9 bg-background px-4 text-xl text-brand-ink">
+                whoami
+            </div>
+
+            <div>
+                <img src="/icon.svg" alt="" class="size-12" width="48" height="48" />
+                <h1
+                    class="mt-6 text-[5.25rem] leading-none font-bold tracking-tight text-foreground"
+                >
+                    zar.mx<span class="text-brand-ink">_</span>
+                </h1>
+                <p class="mt-6 text-2xl text-muted-foreground">{tagline}</p>
+            </div>
+
+            <div class="flex items-center justify-between border-t pt-7 text-lg">
+                <div class="flex gap-3 text-foreground">
+                    <span class="rounded-sm border bg-secondary px-4 py-1.5">zar.software</span>
+                    <span class="rounded-sm border bg-secondary px-4 py-1.5">@thedackss</span>
+                </div>
+                <span class="font-semibold text-brand-ink">zar.mx</span>
+            </div>
         </main>
     </body>
 </html>
