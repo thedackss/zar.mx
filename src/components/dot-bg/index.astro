@@ -1,0 +1,194 @@
+---
+/**
+ * Minimal terminal dot-matrix background:
+ * - Quiet precision grid of fine dots
+ * - A tiny fraction of dots slowly breathe in and out (occasional zar yellow)
+ * - Soft cursor proximity illumination on desktop
+ * - Live dark/light adaptation and prefers-reduced-motion fallback
+ */
+---
+
+<canvas id="dot-bg" aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 h-full w-full"
+></canvas>
+
+<script>
+    const canvas = document.getElementById("dot-bg") as HTMLCanvasElement | null;
+    if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        interface Pulse {
+            col: number;
+            row: number;
+            start: number;
+            duration: number;
+            accent: boolean;
+        }
+
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let gap = 30;
+        let cols = 0;
+        let rows = 0;
+        let offsetX = 0;
+        let offsetY = 0;
+        let isLight = document.documentElement.dataset.theme === "light";
+        let pulses: Pulse[] = [];
+        let raf = 0;
+
+        const pointer = { x: -9999, y: -9999, active: false };
+
+        function palette() {
+            return isLight
+                ? {
+                      base: [95, 102, 115],
+                      baseAlpha: 0.14,
+                      pulse: [31, 35, 41],
+                      pulseAlpha: 0.35,
+                      accent: [160, 122, 0],
+                      accentAlpha: 0.65,
+                  }
+                : {
+                      base: [138, 144, 155],
+                      baseAlpha: 0.14,
+                      pulse: [228, 230, 234],
+                      pulseAlpha: 0.42,
+                      accent: [248, 195, 1],
+                      accentAlpha: 0.72,
+                  };
+        }
+
+        function spawnPulse(now: number, staggered = false): Pulse {
+            const duration = 6000 + Math.random() * 6000;
+            return {
+                col: Math.floor(Math.random() * cols),
+                row: Math.floor(Math.random() * rows),
+                start: staggered ? now - Math.random() * duration : now,
+                duration,
+                accent: Math.random() < 0.35,
+            };
+        }
+
+        function resize() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas!.width = Math.floor(width * dpr);
+            canvas!.height = Math.floor(height * dpr);
+            ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            gap = width < 640 ? 26 : 30;
+            cols = Math.ceil(width / gap) + 1;
+            rows = Math.ceil(height / gap) + 1;
+            offsetX = (width - (cols - 1) * gap) / 2;
+            offsetY = (height - (rows - 1) * gap) / 2;
+
+            const target = Math.max(8, Math.min(28, Math.round(cols * rows * 0.018)));
+            const now = performance.now();
+            pulses = Array.from({ length: target }, () => spawnPulse(now, true));
+
+            if (reduced) draw(now);
+        }
+
+        function draw(now: number) {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            const p = palette();
+
+            // Base precision dot matrix
+            ctx.fillStyle = `rgba(${p.base[0]}, ${p.base[1]}, ${p.base[2]}, ${p.baseAlpha})`;
+            for (let r = 0; r < rows; r++) {
+                const y = offsetY + r * gap;
+                for (let c = 0; c < cols; c++) {
+                    const x = offsetX + c * gap;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (reduced) return;
+
+            // Calm autonomous pulses
+            for (let i = 0; i < pulses.length; i++) {
+                const item = pulses[i];
+                const t = (now - item.start) / item.duration;
+                if (t >= 1) {
+                    pulses[i] = spawnPulse(now, false);
+                    continue;
+                }
+                const wave = Math.sin(t * Math.PI);
+                const intensity = wave * wave;
+                if (intensity < 0.02) continue;
+
+                const x = offsetX + item.col * gap;
+                const y = offsetY + item.row * gap;
+                const rgb = item.accent ? p.accent : p.pulse;
+                const alpha = (item.accent ? p.accentAlpha : p.pulseAlpha) * intensity;
+                ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 1 + intensity * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Soft pointer proximity illumination (desktop)
+            if (pointer.active) {
+                const radius = 120;
+                const minC = Math.max(0, Math.floor((pointer.x - radius - offsetX) / gap));
+                const maxC = Math.min(cols - 1, Math.ceil((pointer.x + radius - offsetX) / gap));
+                const minR = Math.max(0, Math.floor((pointer.y - radius - offsetY) / gap));
+                const maxR = Math.min(rows - 1, Math.ceil((pointer.y + radius - offsetY) / gap));
+
+                for (let r = minR; r <= maxR; r++) {
+                    const y = offsetY + r * gap;
+                    for (let c = minC; c <= maxC; c++) {
+                        const x = offsetX + c * gap;
+                        const dist = Math.hypot(x - pointer.x, y - pointer.y);
+                        if (dist >= radius) continue;
+                        const k = (1 - dist / radius) ** 2;
+                        const rgb = k > 0.35 ? p.accent : p.pulse;
+                        const alpha = (k > 0.35 ? p.accentAlpha : p.pulseAlpha) * k * 0.85;
+                        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 1 + k * 0.9, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function loop(now: number) {
+            draw(now);
+            raf = requestAnimationFrame(loop);
+        }
+
+        window.addEventListener("resize", resize);
+        if (!reduced) {
+            window.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse") return;
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.active = true;
+            });
+            window.addEventListener("pointerleave", () => {
+                pointer.active = false;
+            });
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    cancelAnimationFrame(raf);
+                } else {
+                    raf = requestAnimationFrame(loop);
+                }
+            });
+        }
+
+        new MutationObserver(() => {
+            isLight = document.documentElement.dataset.theme === "light";
+            if (reduced) draw(performance.now());
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+        resize();
+        if (!reduced) raf = requestAnimationFrame(loop);
+    }
+</script>
