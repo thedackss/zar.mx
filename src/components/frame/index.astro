@@ -1,0 +1,32 @@
+---
+interface Props {
+    title?: string;
+    focus?: boolean;
+    class?: string;
+}
+
+const { title, focus = false, class: className } = Astro.props;
+---
+
+<section
+    class:list={[
+        "relative rounded-md border bg-card/75 px-4 pt-5 pb-4 backdrop-blur-sm sm:px-6 sm:pt-6 sm:pb-5",
+        focus &&
+            "border-brand shadow-[0_0_0_1px_color-mix(in_oklch,var(--brand)_18%,transparent),0_0_24px_color-mix(in_oklch,var(--brand)_8%,transparent)]",
+        className,
+    ]}
+>
+    {
+        title && (
+            <h2
+                class:list={[
+                    "absolute -top-[0.72em] left-3 block max-w-[calc(100%-1.5rem)] truncate bg-background px-1.5 text-xs font-normal",
+                    focus ? "text-brand-ink" : "text-muted-foreground",
+                ]}
+            >
+                {title}
+            </h2>
+        )
+    }
+    <slot />
+</section>
