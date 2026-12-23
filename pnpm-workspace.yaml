@@ -1,6 +1,13 @@
 packages:
-  - "."
+    - "."
 allowBuilds:
-  "@parcel/watcher": true
-  esbuild: true
-  sharp: true
+    "@parcel/watcher": true
+    esbuild: true
+    sharp: true
+
+overrides:
+    esbuild: ">=0.28.1"
+    immutable: ">=5.1.8"
+    source-map-js: ">=1.2.2"
+    css-what: ">=8.1.0"
+    domutils: ">=4.0.3"
